@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retro Multiplayer Hangman</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:monospace;
+}
+
+body{
+background:black;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:900px;
+text-align:center;
+}
+
+h1{
+font-size:3rem;
+margin-bottom:20px;
+letter-spacing:5px;
+}
+
+.card{
+border:3px solid white;
+padding:20px;
+margin-top:20px;
+}
+
+input{
+background:black;
+color:white;
+border:2px solid white;
+padding:10px;
+font-size:18px;
+margin:5px;
+text-align:center;
+}
+
+button{
+background:white;
+color:black;
+border:none;
+padding:10px 20px;
+margin:5px;
+font-size:18px;
+cursor:pointer;
+font-weight:bold;
+}
+
+button:hover{
+background:#ddd;
+}
+
+#wordDisplay{
+font-size:40px;
+letter-spacing:10px;
+margin:20px 0;
+word-wrap:break-word;
+}
+
+#wrongLetters{
+font-size:22px;
+margin:15px;
+}
+
+canvas{
+background:white;
+border:3px solid white;
+margin:20px auto;
+display:block;
+}
+
+.hidden{
+display:none;
+}
+
+#message{
+font-size:28px;
+margin-top:20px;
+font-weight:bold;
+}
+
+.guesses{
+margin-top:10px;
+font-size:20px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>HANGMAN</h1>
+
+<div id="setup" class="card">
+
+<h2>Player 1</h2>
+
+<p>Enter Secret Word</p>
+
+<input
+type="password"
+id="secretWord"
+placeholder="Secret Word"
+autocomplete="off">
+
+<br>
+
+<button onclick="startGame()">Start Game</button>
+
+</div>
+
+
+<div id="game" class="card hidden">
+
+<canvas id="hangmanCanvas" width="300" height="300"></canvas>
+
+<div id="wordDisplay"></div>
+
+<div>
+
+<input
+id="letterInput"
+maxlength="1"
+placeholder="Letter">
+
+<button onclick="guessLetter()">Guess Letter</button>
+
+</div>
+
+<div>
+
+<input
+id="wordGuess"
+placeholder="Guess Whole Word">
+
+<button onclick="guessWord()">Guess Word</button>
+
+</div>
+
+<div class="guesses">
+Letters Used:
+<span id="wrongLetters">None</span>
+</div>
+
+<div id="message"></div>
+
+<br>
+
+<button onclick="giveUp()">Give Up</button>
+
+<button onclick="playAgain()">Play Again</button>
+
+</div>
+
+</div>
+
+<script>
+
+let secretWord = "";
+let guessedLetters = [];
+
+function startGame(){
+
+secretWord =
+document.getElementById("secretWord")
+.value
+.toUpperCase()
+.trim();
+
+if(!secretWord)return;
+
+guessedLetters=[];
+
+document
+.getElementById("setup")
+.classList.add("hidden");
+
+document
+.getElementById("game")
+.classList.remove("hidden");
+
+clearCanvas();
+drawHangman();
+
+updateDisplay();
+}
+
+function updateDisplay(){
+
+let display="";
+
+for(let letter of secretWord){
+
+if(
+guessedLetters.includes(letter)
+){
+display+=letter+" ";
+}else{
+display+="_ ";
+}
+
+}
+
+document
+.getElementById("wordDisplay")
+.innerText=display;
+
+let won=true;
+
+for(let letter of secretWord){
+
+if(
+!guessedLetters.includes(letter)
+){
+won=false;
+}
+
+}
+
+if(won){
+document.getElementById("message").innerText=
+"PLAYER 2 WINS!";
+}
+
+}
+
+function guessLetter(){
+
+let input=
+document
+.getElementById("letterInput");
+
+let letter=
+input.value.toUpperCase();
+
+if(!letter)return;
+
+if(!guessedLetters.includes(letter)){
+guessedLetters.push(letter);
+}
+
+document.getElementById("wrongLetters")
+.innerText=
+guessedLetters.join(", ");
+
+input.value="";
+
+updateDisplay();
+}
+
+function guessWord(){
+
+let guess=
+document
+.getElementById("wordGuess")
+.value
+.toUpperCase()
+.trim();
+
+if(guess===secretWord){
+
+for(let l of secretWord){
+if(!guessedLetters.includes(l)){
+guessedLetters.push(l);
+}
+}
+
+updateDisplay();
+
+document.getElementById("message")
+.innerText="PLAYER 2 WINS!";
+
+}else{
+
+document.getElementById("message")
+.innerText="WRONG WORD!";
+}
+
+}
+
+function giveUp(){
+
+document.getElementById("message")
+.innerText=
+"THE WORD WAS: "+secretWord;
+
+let display="";
+
+for(let letter of secretWord){
+display+=letter+" ";
+}
+
+document.getElementById("wordDisplay")
+.innerText=display;
+}
+
+function playAgain(){
+
+location.reload();
+
+}
+
+function clearCanvas(){
+
+let canvas=
+document.getElementById("hangmanCanvas");
+
+let ctx=
+canvas.getContext("2d");
+
+ctx.clearRect(
+0,
+0,
+canvas.width,
+canvas.height
+);
+
+}
+
+function drawHangman(){
+
+let canvas=
+document.getElementById("hangmanCanvas");
+
+let ctx=
+canvas.getContext("2d");
+
+ctx.lineWidth=4;
+ctx.strokeStyle="black";
+
+ctx.beginPath();
+ctx.moveTo(50,250);
+ctx.lineTo(50,40);
+ctx.lineTo(180,40);
+ctx.lineTo(180,70);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.arc(180,95,25,0,Math.PI*2);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.moveTo(180,120);
+ctx.lineTo(180,180);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.moveTo(180,130);
+ctx.lineTo(150,160);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.moveTo(180,130);
+ctx.lineTo(210,160);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.moveTo(180,180);
+ctx.lineTo(155,220);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.moveTo(180,180);
+ctx.lineTo(205,220);
+ctx.stroke();
+
+}
+
+</script>
+
+</body>
+</html>
